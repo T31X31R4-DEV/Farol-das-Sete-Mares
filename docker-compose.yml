@@ -1,0 +1,39 @@
+# Farol das Sete Marés: jogo de fuga em equipes, pela web.
+#   docker network create rede_local      # uma vez, se ainda não existir nesta máquina
+#   docker compose up -d --build
+#   http://SEU-SERVIDOR:8200
+name: farol
+
+services:
+  farol:
+    build: .
+    image: farol:2.0.1
+    container_name: farol
+    restart: unless-stopped
+    environment:
+      TZ: America/Sao_Paulo
+      # confia no CF-Connecting-IP (Cloudflare Tunnel na frente), usado só para limitar abusos por endereço
+      CONFIAR_PROXY: "1"
+      # K-ia no jogo (opcional), como companheira de time ou como equipe adversária.
+      # Token: K-ia master → Painel → Aplicações → nova aplicação com "pode perguntar". Vale em todas as masters.
+      KIA_TOKEN: ""
+      # Redes onde o jogo procura K-ias (até 4, sempre /24). Ajuste para as suas.
+      KIA_REDES: "10.14.10.0/24, 192.168.2.0/24"
+      # Endereços fixos, se alguma ficar fora dessas redes: "K-ia-mac=http://10.14.10.250:9080, Outra=http://IP:9080"
+      KIA_URLS: ""
+      KIA_PARTIDAS: "3"                   # em quantas partidas ao mesmo tempo ela pode estar (protege a cota)
+      KIA_RITMO_S: "20"                   # segundos entre as jogadas dela: menor = adversária mais rápida
+    ports:
+      - "${PORTA_FAROL:-8200}:8200"
+    volumes:
+      - ./dados:/dados                    # partidas em andamento e recordes
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]      # só para acertar o dono de ./dados na partida; depois roda como usuário comum
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    networks: [default, rede_local]       # Cloudflare Tunnel: rota http://farol:8200
+
+networks:
+  rede_local:
+    external: true

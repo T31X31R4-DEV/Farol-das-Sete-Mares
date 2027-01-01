@@ -2,7 +2,7 @@
 // Farol das Sete Marés: jogo de fuga em equipes, pela web. Só Node.js, sem dependências.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
 const { Partidas, Falha } = require('./jogo/partidas'), { EquipeKia, leConfig, leRedes } = require('./jogo/kia');
-const VERSAO = '2.0.1';
+const VERSAO = '1.3.0';
 const PORTA = Number(process.env.PORTA || 8200), DADOS = process.env.DADOS || path.join(__dirname, 'dados'), PUB = path.join(__dirname, 'publico');
 
 // No contêiner começa como root só para acertar o dono da pasta de dados; depois larga o privilégio.
